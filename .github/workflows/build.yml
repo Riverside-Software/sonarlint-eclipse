@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
+      - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
           version: 2025.9.12
 
@@ -52,7 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
+      - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
           version: 2025.9.12
 
@@ -101,7 +101,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
+      - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
           version: 2025.9.12
 
@@ -178,7 +178,7 @@ jobs:
 
       - name: Generate QA test report on failure
         if: failure()
-        uses: dorny/test-reporter@dc3a92680fcc15842eef52e8c4606ea7ce6bd3f3 # v2.1.1
+        uses: step-security/test-reporter@033644e32639f3077b48dc7c3a692b15fb929c8d # v3.0.0
         with:
           name: QA Validate Test Report
           reporter: java-junit
@@ -213,8 +213,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
+      - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
+          export_path: "false"
           version: 2025.9.12
 
       - name: Select Java ${{ matrix.JAVA_VERSION }}
@@ -245,6 +246,25 @@ jobs:
       - name: Setup Maven Toolchains (JDK 11/17/21)
         shell: bash
         run: .github/scripts/setup-maven-toolchains.sh
+
+      - name: Use Java ${{ matrix.JAVA_VERSION }} for Maven runtime
+        shell: bash
+        env:
+          JAVA_VERSION: ${{ matrix.JAVA_VERSION }}
+        run: |
+          set -euo pipefail
+          case "$JAVA_VERSION" in
+            11 | 17 | 21) ;;
+            *) echo "Unsupported matrix Java version: $JAVA_VERSION" >&2; exit 1 ;;
+          esac
+          JAVA_HOME_SELECTED="$(mise where "java@$JAVA_VERSION")"
+          VERSION_OUTPUT="$("$JAVA_HOME_SELECTED/bin/java" -version 2>&1)"
+          case "$VERSION_OUTPUT" in
+            *"version \"$JAVA_VERSION."*) ;;
+            *) echo "Java at $JAVA_HOME_SELECTED does not report $JAVA_VERSION" >&2; exit 1 ;;
+          esac
+          echo "JAVA_HOME=$JAVA_HOME_SELECTED" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_SELECTED/bin" >> "$GITHUB_PATH"
 
       - uses: SonarSource/ci-github-actions/get-build-number@v1
 
@@ -362,7 +382,7 @@ jobs:
 
       - name: Generate QA test report on failure
         if: failure()
-        uses: dorny/test-reporter@dc3a92680fcc15842eef52e8c4606ea7ce6bd3f3 # v2.1.1
+        uses: step-security/test-reporter@033644e32639f3077b48dc7c3a692b15fb929c8d # v3.0.0
         with:
           name: QA ${{ matrix.QA_CATEGORY }} Test Report
           reporter: java-junit
@@ -388,7 +408,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
+      - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
           version: 2025.9.12
 
@@ -514,7 +534,7 @@ jobs:
 
       - name: Generate QA test report on failure
         if: failure()
-        uses: dorny/test-reporter@dc3a92680fcc15842eef52e8c4606ea7ce6bd3f3 # v2.1.1
+        uses: step-security/test-reporter@033644e32639f3077b48dc7c3a692b15fb929c8d # v3.0.0
         with:
           name: QA SC ${{ matrix.SQC_REGION }} Test Report
           reporter: java-junit
@@ -540,7 +560,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
+      - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
           version: 2025.9.12
 
@@ -661,7 +681,7 @@ jobs:
 
       - name: Generate QA test report on failure
         if: failure()
-        uses: dorny/test-reporter@dc3a92680fcc15842eef52e8c4606ea7ce6bd3f3 # v2.1.1
+        uses: step-security/test-reporter@033644e32639f3077b48dc7c3a692b15fb929c8d # v3.0.0
         with:
           name: QA Standalone ${{ matrix.TARGET_PLATFORM }} Test Report
           reporter: java-junit
@@ -687,7 +707,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
+      - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
           version: 2025.9.12
 
@@ -808,7 +828,7 @@ jobs:
 
       - name: Generate QA test report on failure
         if: failure()
-        uses: dorny/test-reporter@dc3a92680fcc15842eef52e8c4606ea7ce6bd3f3 # v2.1.1
+        uses: step-security/test-reporter@033644e32639f3077b48dc7c3a692b15fb929c8d # v3.0.0
         with:
           name: QA CDT ${{ matrix.TARGET_PLATFORM }} Test Report
           reporter: java-junit
@@ -829,7 +849,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: jdx/mise-action@c37c93293d6b742fc901e1406b8f764f6fb19dac # v2.4.4
+      - uses: SonarSource/mise-action-wrapper@65aa289d3f408f4999d13a52a14cde4f54b48442 # 2.0.0
         with:
           version: 2025.9.12
 
