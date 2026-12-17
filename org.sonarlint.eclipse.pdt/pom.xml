@@ -6,7 +6,7 @@
   <parent>
     <groupId>org.sonarsource.sonarlint.eclipse</groupId>
     <artifactId>sonarlint-eclipse-parent</artifactId>
-    <version>13.4.8401</version>
+    <version>13.5.8501</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
 
